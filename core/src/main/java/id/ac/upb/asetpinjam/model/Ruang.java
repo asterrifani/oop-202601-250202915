@@ -22,4 +22,8 @@ public class Ruang extends Aset {
     public JenisAset getJenis() {
         return JenisAset.RUANG;
     }
+    @Override 
+    public long hitungDenda(int hariTerlambat) {
+     return super.hitungDenda(hariTerlambat) * 1; 
+    }
 }
