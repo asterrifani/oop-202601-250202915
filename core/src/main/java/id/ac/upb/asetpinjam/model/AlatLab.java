@@ -39,6 +39,6 @@ public class AlatLab extends Aset {
     }
     @Override 
     public long hitungDenda(int hariTerlambat) {
-     return super.hitungDenda(hariTerlambat) * 4 ; 
+     return hitungDendaDasar(hariTerlambat) * 4 ; 
     }
 }
