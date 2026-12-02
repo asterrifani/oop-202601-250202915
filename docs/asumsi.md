@@ -20,10 +20,17 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 
 ## A-01: batas waktu bentrok
 - Pertanyaan: 09:00-11:00 dan 11:00-13:00 pada aset yang sama bentrok atau tidak?
-- Keputusan: (isi)
-- Alasan: (isi)
-- Dampak ke kode: (isi)
-- Tes yang membuktikan: (isi)
+- Keputusan: Bentrok. Dua peminjaman pada aset yang sama yang bersentuhan di ujung (selesai sama dengan mulai) dianggap bentrok.
+- Alasan: Pada pukul 11:00 aset masih dipakai peminjam pertama, jadi peminjam kedua tidak bisa mengambilnya tepat di jam yang sama. Tidak ada waktu untuk serah terima, pemeriksaan kondisi, atau keterlambatan kecil. Pilihan ini juga lebih aman: kalau salah, akibatnya hanya pengajuan ditolak, bukan dua orang berebut aset.
+- Dampak ke kode: JadwalPeminjaman.bentrok memanggil method private bersinggunganAtauTumpangTindih, yang memakai rumus !a.getMulai().isAfter(b.getSelesai()) && !b.getMulai().isAfter(a.getSelesai()). Aset dibandingkan lewat kode asetnya (getKode().equals).
+- Tes yang membuktikan: BatasBentrokTest.selesaiSamaDenganMulai (di folder mahasiswa/).
+
+
+## A-02: rumus denda progresif
+- Pertanyaan: Bagaimana denda dihitung agar makin berat bila makin lama terlambat? (syarat tes: 0 hari = 0, tidak pernah lebih murah dari flat, tidak pernah turun, hari ke-30 lebih mahal dari flat)
+- Keputusan: 7 hari pertama sama dengan DendaFlat. Mulai hari ke-8, setiap hari kelebihan ditambah 50% dari tarif harian aset (aset.hitungDenda(1)). Rumus: flat + (tarifHarian x kelebihan) / 2, dengan kelebihan = hari - 7.
+- Alasan: (tulis sendiri, misalnya: memberi toleransi seminggu, lalu menekan keterlambatan yang lama.)
+- Dampak ke kode: DendaProgresif.hitung (konstanta BATAS_HARI = 7). Tarif harian sudah memuat multiplier jenis (Ruang 1x, Laptop 2x, AlatLab 4x) dan tarif varian (Varian.aktif().dendaPerHari), karena diambil dari aset.hitungDenda. Pembagian 2 memakai bilangan bulat, jadi ada pembulatan ke bawah, dan tambahannya tetap tidak pernah turun.
 
 ## Asumsi lain
 
