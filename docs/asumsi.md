@@ -32,6 +32,14 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 - Alasan: (tulis sendiri, misalnya: memberi toleransi seminggu, lalu menekan keterlambatan yang lama.)
 - Dampak ke kode: DendaProgresif.hitung (konstanta BATAS_HARI = 7). Tarif harian sudah memuat multiplier jenis (Ruang 1x, Laptop 2x, AlatLab 4x) dan tarif varian (Varian.aktif().dendaPerHari), karena diambil dari aset.hitungDenda. Pembagian 2 memakai bilangan bulat, jadi ada pembulatan ke bawah, dan tambahannya tetap tidak pernah turun.
 
+
+## A-07: status di jadwal dan di kuota
+- Pertanyaan: Apakah DITOLAK atau DIBATALKAN masih menempati jadwal? Apakah DIAJUKAN dihitung dalam kuota?
+- Keputusan: DITOLAK dan DIBATALKAN tidak menempati jadwal. DIAJUKAN tidak dihitung dalam kuota.
+- Alasan: Peminjaman yang ditolak atau dibatalkan tidak akan diserahkan asetnya. Pengajuan yang belum disetujui belum membuat peminjam memegang laptop.
+- Dampak ke kode: JadwalPeminjaman.menempatiJadwal dan jumlahLaptopAktif.
+- Tes yang membuktikan: belum dibuat
+
 ## Asumsi lain
 
 Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
