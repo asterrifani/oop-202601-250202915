@@ -1,11 +1,15 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
 import id.ac.upb.asetpinjam.model.Peminjaman;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.model.JenisAset;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 
 /**
  * Jadwal peminjaman di memori.
@@ -35,21 +39,6 @@ public class JadwalPeminjaman {
         daftar.add(p);
     }
 
-    /**
-     * True jika {@code baru} bentrok dengan peminjaman yang sudah ada untuk ASET YANG SAMA.
-     *
-     * <p>Keputusan batas waktu (docs/asumsi.md A-01): rentang yang bersentuhan di ujungnya
-     * (selesai sama dengan mulai) DIANGGAP bentrok.
-     */
-    public boolean bentrok(Peminjaman baru) {
-        for (Peminjaman ada : daftar) {
-            boolean asetSama = ada.getAset().getKode().equals(baru.getAset().getKode());
-            if (asetSama && bersinggunganAtauTumpangTindih(ada, baru)) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     /** Dua rentang [mulai, selesai] saling mengenai bila masing-masing mulai tidak setelah selesai yang lain. */
     private static boolean bersinggunganAtauTumpangTindih(Peminjaman a, Peminjaman b) {
@@ -83,6 +72,44 @@ public class JadwalPeminjaman {
      * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
      */
     public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+        if (baru == null) {
+            throw new IllegalArgumentException("peminjaman wajib diisi");
+        }
+        if (bentrok(baru)) {
+            throw new PeminjamanBentrokException(baru.getAset().getKode());
+        }
+        String idPeminjam = baru.getPeminjam().id();
+        if (baru.getAset().getJenis() == JenisAset.LAPTOP && jumlahLaptopAktif(idPeminjam) >= kuotaLaptop()) {
+            throw new KuotaHabisException(idPeminjam, kuotaLaptop());
+        }
+        tambah(baru);
+    }
+
+    private long jumlahLaptopAktif(String idPeminjam) {
+        return daftarMutable().stream()
+                .filter(p -> p.getPeminjam().id().equals(idPeminjam))
+                .filter(p -> p.getAset().getJenis() == JenisAset.LAPTOP)
+                .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI 
+                     || p.getStatus() == StatusPeminjaman.DIPINJAM)
+                .count();
+    }
+        /**
+     * True jika baru bentrok dengan peminjaman lain untuk aset yang sama.
+     * Bersentuhan di ujung waktu dianggap bentrok (A-01).
+     * DITOLAK dan DIBATALKAN tidak menempati jadwal (A-07).
+     */
+        public boolean bentrok(Peminjaman baru) {
+        for (Peminjaman ada : daftar) {
+            boolean asetSama = ada.getAset().getKode().equals(baru.getAset().getKode());
+            if (asetSama && menempatiJadwal(ada) && bersinggunganAtauTumpangTindih(ada, baru)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean menempatiJadwal(Peminjaman p) {
+        return p.getStatus() != StatusPeminjaman.DITOLAK
+                && p.getStatus() != StatusPeminjaman.DIBATALKAN;
     }
 }
