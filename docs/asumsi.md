@@ -40,6 +40,12 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 - Dampak ke kode: JadwalPeminjaman.menempatiJadwal dan jumlahLaptopAktif.
 - Tes yang membuktikan: belum dibuat
 
+## A-08: pemetaan hierarki aset ke satu tabel
+- Pertanyaan: Bagaimana Ruang, Laptop, dan AlatLab disimpan di satu tabel aset?
+- Keputusan: Memakai skema bawaan, satu tabel aset dengan kolom jenis. Kolom khusus tiap jenis (kapasitas, spesifikasi, nomor_inventaris, laboratorium, tingkat_risiko) dibiarkan NULL bila tidak relevan.
+- Alasan: Sederhana, tidak perlu JOIN antartabel, dan cukup untuk jumlah jenis aset yang hanya tiga.
+- Dampak ke kode: JdbcAsetDAO.simpan mengisi kolom sesuai jenis aset (instanceof), dan JdbcAsetDAO.petakan membaca kolom sesuai kolom jenis lalu memanggil AsetFactory.
+- Tes yang membuktikan: Minggu11DaoTest.simpanLaluCariRuang dan simpanLaluCariLaptop
 ## Asumsi lain
 
 Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
